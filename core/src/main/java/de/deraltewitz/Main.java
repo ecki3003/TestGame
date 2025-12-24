@@ -16,12 +16,14 @@ public class Main extends ApplicationAdapter {
     private float worldwith=3000;
     private float worldhigh=2000;
 
-    Welt welt1 = new Welt();
+
     Player p1 = new Player(100,120);
     Steuerung steuerung = new Steuerung(p1);  //verbindet Player und Steuerung
 
 
     private final Assetsmanager playergrafik = new Assetsmanager();
+
+    Welt welt1 = new Welt();
 
 
       float halfW; //für die halbe ansicht camera berechnung damit sie nicht über die border geht
@@ -35,7 +37,7 @@ public class Main extends ApplicationAdapter {
         batch = new SpriteBatch();
         playergrafik.load();
         camera = new OrthographicCamera();    // camera erstellen
-        camera.setToOrtho(false, 800,480);
+        camera.setToOrtho(false, 800,640);
         camera.zoom = 1.0f;
 
         halfW = camera.viewportWidth / 2;       //berechnet die halbe größe der camera, wird benutzt
@@ -48,11 +50,15 @@ public class Main extends ApplicationAdapter {
         welt1.render();
         float dt = Gdx.graphics.getDeltaTime();  // Delta Time
         steuerung.update(dt,worldwith,worldhigh);  //Steuerung aufrufen
-        camera.position.set(Math.min(p1.getXp(),worldwith-halfW),Math.min(p1.getYp(),worldhigh-halfH),0);
+        camera.position.set(
+            Math.max(halfW, Math.min(p1.getXp(), worldwith - halfW)),
+            Math.max(halfH, Math.min(p1.getYp(), worldhigh - halfH)), 0
+        );
         camera.update(); //erst Kamera updaten
         p1.update(dt);
         batch.setProjectionMatrix(camera.combined); //dann batch.setProjectionMatrix(camera.combined)
         batch.begin();
+        welt1.zeichnen(batch,playergrafik);
         p1.zeichnespieler(batch,playergrafik);
         batch.end();
     }
